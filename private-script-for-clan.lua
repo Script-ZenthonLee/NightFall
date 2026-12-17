@@ -2885,7 +2885,7 @@ tabs.other2:AddButton("Zero Degrees Bench 1",function()
     tabs.other2.tpE(Vector3.new(-4899.15, 100.37, 10144.50))
 end)
 
-tabs.other3:AddButton("Zero Degrees Boulder 1",function()
+tabs.other2:AddButton("Zero Degrees Boulder 1",function()
     tabs.other2.tpE(Vector3.new(-5338.59, 43.50, 10909.65))
 end)
 
