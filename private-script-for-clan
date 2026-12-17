@@ -61,11 +61,11 @@ end
 
 local library = loadstring(game:HttpGet("https://codeberg.org/PRUEBACUENTAZEUS/GUI-libraries/raw/branch/main/NightFall-Lib", true))()
 local silence = library:AddWindow("NightFall Clan | Private Script", {
-    title_bar = {Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0)},
-    title_bar_transparency = 0.2,
-    background = {Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0)},
-    background_transparency = 0,
-    main_color = Color3.fromRGB(0, 0, 0),
+	title_bar = { Color3.fromRGB(138, 138, 138), Color3.fromRGB(255, 255, 255) },
+	title_bar_transparency = 0.3,
+	background = { Color3.fromRGB(119, 119, 119), Color3.fromRGB(200, 200, 200) },
+	background_transparency = 0.1,
+	main_color = Color3.fromRGB(255, 255, 255),
     min_size = Vector2.new(450, 345),
     can_resize = false
 })
@@ -184,10 +184,10 @@ local PETS = {
         durability = 0,
         rebirth = 2,
     },
-	["Inferno Unicorn"] = {
-		repSpeed = 0,
-		strength = 25,
-		durability = 25,
+	["Glacier Wyrm"] = {
+		repSpeed = 15,
+		strength = 0,
+		durability = 0,
 		rebirth = 0,
 	},
 	["Chainfang Wyvern"] = {
@@ -2956,6 +2956,134 @@ tabs.other2:AddButton("Auto Equip Best Pet", function()
         end
     end
     print("Total vendido:", totalSold)
+end)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local function findPetsFolder(player)
+	return player:FindFirstChild("petsFolder")
+		or player:FindFirstChild("PetsFolder")
+		or player:FindFirstChild("Pets")
+		or player:FindFirstChild("petsFolder", true)
+end
+
+local function findSellRemote()
+	local rEvents = ReplicatedStorage:FindFirstChild("rEvents") or ReplicatedStorage:FindFirstChild("REvents")
+	if rEvents then
+		local direct = rEvents:FindFirstChild("sellPetEvent")
+			or rEvents:FindFirstChild("SellPetEvent")
+			or rEvents:FindFirstChild("sellPet")
+		if direct then
+			return direct
+		end
+	end
+
+	-- Fallback: search descendants for a remote whose name contains "sell" and "pet"
+	for _, obj in ipairs(ReplicatedStorage:GetDescendants()) do
+		if obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
+			local lower = string.lower(obj.Name)
+			if string.find(lower, "sell", 1, true) and string.find(lower, "pet", 1, true) then
+				return obj
+			end
+		end
+	end
+
+	return nil
+end
+
+local function invokeSell(remote, pet)
+	-- Try common argument layouts used by these remotes
+	local attempts = {
+		function()
+			if remote:IsA("RemoteFunction") then
+				return remote:InvokeServer("sellPet", pet)
+			else
+				remote:FireServer("sellPet", pet)
+				return true
+			end
+		end,
+		function()
+			if remote:IsA("RemoteFunction") then
+				return remote:InvokeServer(pet)
+			else
+				remote:FireServer(pet)
+				return true
+			end
+		end,
+		function()
+			if remote:IsA("RemoteFunction") then
+				return remote:InvokeServer("sellPet", pet.Name)
+			else
+				remote:FireServer("sellPet", pet.Name)
+				return true
+			end
+		end,
+	}
+
+	for _, fn in ipairs(attempts) do
+		local ok, result = pcall(fn)
+		if ok and result ~= false then
+			return true
+		end
+	end
+	return false
+end
+
+tabs.other2:AddButton("Auto Vender Best Pets", function()
+	local player = Players.LocalPlayer
+	local petsFolder = findPetsFolder(player)
+	local sellEvent = findSellRemote()
+
+	if not petsFolder then
+		warn("❌ No se encontró la carpeta de mascotas (petsFolder).")
+		return
+	end
+	if not sellEvent then
+		warn("❌ No se encontró el evento de venta de mascotas.")
+		return
+	end
+
+	local autoSellPetsByName = {
+		["Mythic Boss Pet"] = true,
+		["Legendary Boss Pet"] = true,
+		["Rainbow Boss Pet"] = true,
+		["Winter Seraph"] = true,
+		["Chainfang Wyvern"] = true,
+		["Inferno Drake"] = true,
+		["Swift Samurai"] = true,
+		["Tribal Overlord"] = true,
+		["Wild Wizard"] = true,
+		["Mighty Monster"] = true,
+		["Omega Overlord"] = true,
+		["Titanium Hydra"] = true,
+		["Eclipse Devourer"] = true,
+	}
+
+	-- Collect matching pets first so folder changes during waiting don't skip items
+	local targets = {}
+	for _, desc in ipairs(petsFolder:GetDescendants()) do
+		if autoSellPetsByName[desc.Name] and not desc:IsA("Folder") then
+			table.insert(targets, desc)
+		end
+	end
+
+	local totalSold = 0
+	for _, pet in ipairs(targets) do
+		if pet and pet.Parent then
+			local petName = pet.Name
+			local sent = invokeSell(sellEvent, pet)
+			if sent then
+				totalSold += 1
+				print("💸 Vendido:", petName)
+			else
+				warn("⚠️ Falló al vender:", petName)
+			end
+			task.wait(0.12)
+		end
+	end
+
+	print("Total vendido:", totalSold)
 end)
 
 tabs.other2:AddButton("Full Optimizer", function()
