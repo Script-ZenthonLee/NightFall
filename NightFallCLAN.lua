@@ -59,14 +59,14 @@ services.touchParts = function(part, hand, state)
     return pcall(firetouchinterest, part, hand, state)
 end
 
-local library = loadstring(game:HttpGet("https://codeberg.org/PRUEBACUENTAZEUS/PaidLib/raw/branch/main/NF.Lib", true))()
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/DEV-Code5yndicate/Graphical-User-Interface/refs/heads/main/NF.lib", true))()
 local silence = library:AddWindow("NightFall Clan | Private Script", {
     title_bar = {Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0)},
     title_bar_transparency = 0.2,
     background = {Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0)},
     background_transparency = 0,
     main_color = Color3.fromRGB(0, 0, 0),
-    min_size = Vector2.new(430, 530),
+    min_size = Vector2.new(450, 345),
     can_resize = false
 })
 
@@ -75,8 +75,8 @@ local tabs = {
     strength = silence:AddTab("Fast Farm"),
     strength2 = silence:AddTab("Strength (Packs)"),
     boss = silence:AddTab("Boss Kill"),
-    other = silence:AddTab("Misc1"),
-	other2 = silence:AddTab("Misc2"),
+    other = silence:AddTab("Misc"),
+	other2 = silence:AddTab("Machines"),
     info = silence:AddTab("Info")
 }
 
